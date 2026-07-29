@@ -34,12 +34,24 @@ const (
 
 // Agent capabilities
 const (
-	CapabilityCompose       = "compose"         // Docker Compose support
-	CapabilityExec          = "exec"            // Interactive exec support
-	CapabilityMetrics       = "metrics"         // Host metrics collection
-	CapabilityEvents        = "events"          // Docker event streaming
-	CapabilityGitSyncDelete = "git-sync-delete" // Git deletion sync: hash-verified file removals (#966)
+	CapabilityCompose          = "compose"            // Docker Compose support
+	CapabilityExec             = "exec"               // Interactive exec support
+	CapabilityMetrics          = "metrics"            // Host metrics collection
+	CapabilityEvents           = "events"             // Docker event streaming
+	CapabilityGitSyncDelete    = "git-sync-delete"    // Git deletion sync: hash-verified file removals (#966)
+	CapabilityComposeFileNames = "compose-file-names" // Ordered multi-file compose (-f) via ComposeFileNames
 )
+
+// AgentCapabilities is the capability list both Standard (/_hawser/info) and
+// Edge (hello) advertise. Ordered multi-file compose is compiled in wherever
+// Compose is handled, so it rides along with the compose capability.
+func AgentCapabilities(compose bool) []string {
+	capabilities := []string{CapabilityExec, CapabilityMetrics, CapabilityEvents, CapabilityGitSyncDelete}
+	if compose {
+		capabilities = append(capabilities, CapabilityCompose, CapabilityComposeFileNames)
+	}
+	return capabilities
+}
 
 // BaseMessage is the common structure for all messages
 type BaseMessage struct {
